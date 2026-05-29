@@ -11,13 +11,11 @@ if __name__ == '__main__':
     #sentence = Conditional(rain, harry)
     knowledge = And(
         Conditional(Not(rain), harry),
-        And(
-            Or(Not(harry), dumbledore),
-            And(
-                Not(And(harry, dumbledore)),
-                dumbledore
-            )
-        )
+        Or(
+            Not(harry), dumbledore
+        ),
+        Not(And(harry, dumbledore)),
+        dumbledore
     )
 
     print(model_checking(knowledge, rain))

@@ -29,27 +29,25 @@ class Not(Sentence):
 
 
 class And(Sentence):
-    def __init__(self, left, right):
-        self.left = left
-        self.right = right
+    def __init__(self, *operands):
+        self.operands = operands
 
     def evaluate(self, model):
-        return self.left.evaluate(model) and self.right.evaluate(model)
+        return all(operand.evaluate(model) for operand in self.operands)
 
     def __repr__(self):
-        return f"({self.left} ∧ {self.right})"
+        return "(" + " ∧ ".join(str(op) for op in self.operands) + ")"
 
 
 class Or(Sentence):
-    def __init__(self, left, right):
-        self.left = left
-        self.right = right
+    def __init__(self, *operands):
+        self.operands = operands
 
     def evaluate(self, model):
-        return self.left.evaluate(model) or self.right.evaluate(model)
+        return any(operand.evaluate(model) for operand in self.operands)
 
     def __repr__(self):
-        return f"({self.left} ∨ {self.right})"
+        return "(" + " ∨ ".join(str(op) for op in self.operands) + ")"
 
 
 class Conditional(Sentence):
@@ -119,14 +117,22 @@ def model_checking(knowledge, query):
         )
 
 def extract_symbols(sentence):
-        """
-        extract symbols from sentence
-        """
-        if isinstance(sentence, Symbol):
-            return {sentence.name}
-        elif isinstance(sentence, Not):
-            return extract_symbols(sentence.operand)
-        elif isinstance(sentence, (And, Or, Conditional, Biconditional)):
-            return extract_symbols(sentence.left) | extract_symbols(sentence.right)
+    """
+    Extract all symbols from a sentence
+    """
+    if isinstance(sentence, Symbol):
+        return {sentence.name}
 
-        return set()
+    elif isinstance(sentence, Not):
+        return extract_symbols(sentence.operand)
+
+    elif isinstance(sentence, And) or isinstance(sentence, Or):
+        symbols = set()
+        for operand in sentence.operands:
+            symbols |= extract_symbols(operand)
+        return symbols
+
+    elif isinstance(sentence, Conditional) or isinstance(sentence, Biconditional):
+        return extract_symbols(sentence.left) | extract_symbols(sentence.right)
+
+    return set()
