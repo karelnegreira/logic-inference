@@ -117,22 +117,20 @@ def model_checking(knowledge, query):
         )
 
 def extract_symbols(sentence):
-    """
-    Extract all symbols from a sentence
-    """
+
     if isinstance(sentence, Symbol):
         return {sentence.name}
 
     elif isinstance(sentence, Not):
         return extract_symbols(sentence.operand)
 
-    elif isinstance(sentence, And) or isinstance(sentence, Or):
+    elif isinstance(sentence, (And, Or)):
         symbols = set()
         for operand in sentence.operands:
             symbols |= extract_symbols(operand)
         return symbols
 
-    elif isinstance(sentence, Conditional) or isinstance(sentence, Biconditional):
+    elif isinstance(sentence, (Conditional, Biconditional)):
         return extract_symbols(sentence.left) | extract_symbols(sentence.right)
 
     return set()
